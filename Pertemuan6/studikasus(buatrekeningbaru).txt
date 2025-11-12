@@ -1,0 +1,38 @@
+CREATE TABLE rekening (
+	no_rekening SERIAL PRIMARY KEY,
+	nama VARCHAR (100),
+	saldo NUMERIC (15,2) NOT NULL CHECK (saldo >= 0)
+);
+
+INSERT INTO rekening (nama, saldo)
+VALUES
+('Jerome', 50000),
+('Yapeo', 70000),
+('Nami', 90000);
+
+SELECT * FROM rekening;
+
+-- MEMBUAT STORED PROCEDUR (REKENING BARU)
+CREATE OR REPLACE PROCEDURE buat_rekening(
+	IN nama_nasabah VARCHAR (100),
+	IN saldo_awal NUMERIC
+)
+
+LANGUAGE plpgsql
+AS
+$$
+BEGIN
+	IF saldo_awal < 20000
+	THEN 
+	RAISE EXCEPTION 'Saldo awal minimal Rp 20.000';
+	END IF;
+
+	INSERT INTO rekening (nama, saldo)
+	VALUES (nama_nasabah, saldo_awal);
+
+	RAISE NOTICE 'Rekening atas nama % berhasil dibuat dengan saldo awal Rp %', nama_nasabah, saldo_awal;
+END;
+$$
+
+-- MEMANGGIL PROCEDURE--
+CALL buat_rekening('Laravel', 50000)
