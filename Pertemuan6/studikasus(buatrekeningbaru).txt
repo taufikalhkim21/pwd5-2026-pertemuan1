@@ -36,3 +36,59 @@ $$
 
 -- MEMANGGIL PROCEDURE--
 CALL buat_rekening('Laravel', 50000)
+
+DROP PROCEDURE transfer_saldo;
+
+-- MEMBUAT STORED PROCEDURE ( TRANSFER SALDO ANTAR REKENING )
+CREATE OR REPLACE PROCEDURE transfer_saldo (
+	INOUT id_pengirim INT,
+	INOUT id_penerima INT,
+	INOUT jumlah NUMERIC (15,2)
+)
+
+LANGUAGE plpgsql
+AS
+$$
+DECLARE
+	saldo_pengirim NUMERIC (15,2);
+BEGIN
+	SELECT saldo INTO saldo_pengirim
+	FROM rekening WHERE no_rekening = id_pengirim;
+
+	IF saldo_pengirim IS NULL
+	THEN 
+	-- VALIDASI REKENING TIDAK ADA
+	RAISE EXCEPTION 'Rekening tidak ditemukan';
+	END IF;
+
+	IF saldo_pengirim < jumlah 
+	THEN 
+	-- VALIDASI SALDO KURANG
+	RAISE EXCEPTION 'Saldo anda kurang';
+	END IF;
+
+	-- MENGURANGI SALDO PENGIRIM
+	UPDATE rekening SET saldo = saldo - jumlah
+	WHERE no_rekening = id_pengirim;
+
+	-- MENAMBAH SALDO PENERIMA
+	UPDATE rekening SET saldo = saldo + jumlah
+	WHERE no_rekening = id_penerima;
+
+	RAISE NOTICE 'Transfer Rp % dari rekening % ke rekening % berhasil', jumlah, id_pengirim, id_penerima;
+END;
+$$;
+
+-- MEMANGGIL PROCEDURE TRANSFER
+CALL transfer_saldo(1, 2, 5000);
+
+
+
+
+
+
+
+
+
+
+
