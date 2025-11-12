@@ -82,9 +82,36 @@ $$;
 -- MEMANGGIL PROCEDURE TRANSFER
 CALL transfer_saldo(1, 2, 5000);
 
+-- MEMBUAT STORED PROCEDURE ( DATA REKENING )
+CREATE OR REPLACE PROCEDURE data_rekening (
+	IN id_rekening  INT,
+	OUT nama_rekening VARCHAR(100),
+	OUT saldo_rekening NUMERIC 
+)
+LANGUAGE plpgsql
+AS
+$$
+BEGIN 
+	-- MENAMPILKAN DATA REKENING
+	SELECT nama, saldo INTO  nama_rekening, saldo_rekening
+	FROM rekening WHERE no_rekening = id_rekening;
 
+	-- VALIDASI JIKA TIDAK ADA REKENING
+	IF NOT FOUND
+	THEN
+	saldo_rekening := NULL;
+	nama_rekening := NULL;
+	RAISE EXCEPTION 'Rekening id % tidak ada', id_rekening;
 
+	-- VALIDASI JIKA ADA REKENING
+	ELSE 
+		RAISE NOTICE 'Rekening atas nama % dengan id % jumlah saldo Rp %', nama_rekening, id_rekening, saldo_rekening;
+	END IF;
+END;
+$$
 
+-- MEMANGGIL PROCEDURE DATA REKENING
+CALL data_rekening(1, NULL, NULL);
 
 
 
